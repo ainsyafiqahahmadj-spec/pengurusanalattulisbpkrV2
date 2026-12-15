@@ -1,86 +1,27 @@
 <script>
 (() => {
   const FB_URL = "https://pengurusan-alat-tulis-bpkr-default-rtdb.asia-southeast1.firebasedatabase.app";
-  const FB_PATH = "bpkr_estor_data";
-  let busy = false;
+  const FB_NODE = "bpkr_estor_data";
+  let isSaving = false;
 
-  function readStorageSnapshot() {
-    const out = {};
+  function getLocalSnapshot() {
+    const data = {};
     try {
       for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (!k) continue;
-        const raw = localStorage.getItem(k);
+        const key = localStorage.key(i);
+        if (!key) continue;
+        const val = localStorage.getItem(key);
         try {
-          out[k] = JSON.parse(raw);
+          data[key] = JSON.parse(val);
         } catch {
-          out[k] = raw;
+          data[key] = val;
         }
       }
     } catch (err) {
-      console.warn("Baca localStorage gagal:", err);
+      console.warn("Gagal baca localStorage:", err);
     }
-    return out;
+    return data;
   }
 
-  window.simpanDataBPKRKeFirebase = async function () {
-    if (busy) return false;
-    busy = true;
-    const statusEl = document.getElementById("backupstatus");
-    if (statusEl) statusEl.textContent = "Menyimpan rekod ke Firebase...";
-
-    try {
-      const res = await fetch(`${FB_URL}/${FB_PATH}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          dikemaskiniPada: new Date().toISOString(),
-          rekod: readStorageSnapshot()
-        })
-      });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      if (statusEl) statusEl.textContent = "Rekod berjaya disimpan ke Firebase.";
-      return true;
-    } catch (err) {
-      console.error("Ralat Firebase:", err);
-      if (statusEl) {
-        statusEl.textContent = `Gagal simpan ke Firebase (${err.message}). Data lokal masih selamat.`;
-      }
-      return false;
-    } finally {
-      busy = false;
-    }
-  };
-
-  window.addEventListener("load", () => {
-    const exportBtn = document.querySelector('#datapage button[onclick*="exportBackup"]');
-    if (exportBtn && !document.getElementById("btnSimpanFirebaseBPKR")) {
-      const btn = document.createElement("button");
-      btn.id = "btnSimpanFirebaseBPKR";
-      btn.type = "button";
-      btn.textContent = "Simpan ke Firebase";
-      btn.style.marginLeft = "8px";
-      btn.onclick = () => window.simpanDataBPKRKeFirebase();
-      exportBtn.insertAdjacentElement("afterend", btn);
-    }
-
-    ["saveBTB", "save11button", "restorebutton"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el && !el.dataset.fbHook) {
-        el.dataset.fbHook = "1";
-        el.addEventListener("click", () => {
-          setTimeout(() => window.simpanDataBPKRKeFirebase(), 250);
-        });
-      }
-    });
-
-    const stockSaveBtn = document.querySelector('#stockform button[onclick*="saveStock"]');
-    if (stockSaveBtn && !stockSaveBtn.dataset.fbHook) {
-      stockSaveBtn.dataset.fbHook = "1";
-      stockSaveBtn.addEventListener("click", () => {
-        setTimeout(() => window.simpanDataBPKRKeFirebase(), 250);
-      });
-    }
-  });
-})();
-</script>
+  window.simpanBPKRKeFirebase = async function () {
+    if
